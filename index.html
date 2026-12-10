@@ -1,128 +1,25 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy"
-content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src about:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'none'">
 <title>HTML Viewer</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: -apple-system, Arial, sans-serif;
-  background: #f5f5f7;
-  color: #222;
-}
-header {
-  padding: 20px;
-  background: white;
-  border-bottom: 1px solid #ddd;
-}
-h1 { font-size: 24px; margin: 0 0 8px; }
-p { font-size: 14px; color: #666; }
-.controls {
-  padding: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-button, .file-button {
-  background: #222;
-  color: white;
-  border: none;
-  border-radius: 10px;
-  padding: 13px 18px;
-  font-size: 15px;
-  cursor: pointer;
-}
-input { display: none; }
-#status {
-  padding: 0 16px 12px;
-  font-size: 13px;
-  color: #666;
-  overflow-wrap: anywhere;
-}
-iframe {
-  display: block;
-  width: 100%;
-  height: 78vh;
-  background: white;
-  border: 0;
-  border-top: 1px solid #ddd;
-}
+*{box-sizing:border-box}body{margin:0;background:#f5f5f7;color:#222;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}main{max-width:520px;margin:8vh auto;padding:24px}h1{font-size:32px;letter-spacing:-1px}p{line-height:1.5;color:#666}.panel{background:white;border:1px solid #ddd;border-radius:18px;padding:24px}button,label{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:#222;color:white;font:inherit;text-align:center;cursor:pointer;margin:10px 0}button.secondary{background:#eee;color:#222}input{position:absolute;width:1px;height:1px;opacity:0}label:focus-within{outline:3px solid #888}small{color:#666}#preview{position:fixed;inset:0;background:white}iframe{border:0;width:100%;height:100%;display:block}#close{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;margin:0;padding:10px 16px;box-shadow:0 2px 12px #0003;z-index:2} [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header>
-  <h1>HTML Viewer</h1>
-  <p>Local interactive preview — Prototype 1</p>
-</header>
-
-<div class="controls">
-  <label class="file-button">
-    Choose HTML file
-    <input type="file" id="file"
-      accept=".html,.htm,text/html">
-  </label>
-  <button id="demo">Test viewer</button>
-  <button id="clear">Close file</button>
-</div>
-
-<div id="status">Ready. Use dummy data only.</div>
-
-<iframe id="viewer"
-  title="HTML preview"
-  sandbox="allow-scripts"
-  referrerpolicy="no-referrer">
-</iframe>
-
+<main id="home"><h1>HTML Viewer</h1><p>Open an interactive HTML file from your device.</p><div class="panel"><label>Choose HTML file<input id="file" type="file" accept=".html,.htm,text/html"></label><button class="secondary" id="demo">Test viewer</button><p id="status" role="status">Ready. Use fictional data only.</p><small>Prototype 2 · Local preview · Security verification pending</small></div></main>
+<section id="preview" hidden><iframe id="frame" title="HTML preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe><button id="close">Close ×</button></section>
 <script>
-const viewer = document.getElementById('viewer');
-const status = document.getElementById('status');
-const picker = document.getElementById('file');
-
-function openHTML(html, name) {
-  viewer.srcdoc = html;
-  status.textContent = 'Opened: ' + name;
-}
-
-picker.addEventListener('change', async () => {
-  const file = picker.files[0];
-  if (!file) return;
-  try {
-    const html = await file.text();
-    openHTML(html, file.name);
-  } catch (error) {
-    status.textContent = 'Unable to open file.';
-  }
-});
-
-document.getElementById('demo').onclick = () => {
-  openHTML(`
-    <html>
-    <meta name="viewport"
-      content="width=device-width, initial-scale=1">
-    <body style="font-family:Arial;padding:20px">
-      <h2>Interactive test</h2>
-      <p>Press the button below.</p>
-      <button style="padding:14px"
-        onclick="document.getElementById('result')
-        .textContent='Success! JavaScript is working.'">
-        Test JavaScript
-      </button>
-      <p id="result">Waiting for test...</p>
-    </body>
-    </html>
-  `, 'Built-in demonstration');
-};
-
-document.getElementById('clear').onclick = () => {
-  viewer.srcdoc = '';
-  picker.value = '';
-  status.textContent = 'Ready. No file open.';
-};
+'use strict';
+const home=document.getElementById('home'), preview=document.getElementById('preview'), frame=document.getElementById('frame'), file=document.getElementById('file'), status=document.getElementById('status');
+let sequence=0;
+function openHTML(html){frame.srcdoc=html;home.hidden=true;preview.hidden=false;}
+file.addEventListener('change',async()=>{const selected=file.files[0];if(!selected)return;const token=++sequence;status.textContent='Opening '+selected.name+'…';try{const html=await selected.text();if(token===sequence)openHTML(html);}catch(e){if(token===sequence)status.textContent='Unable to read file.';}finally{file.value='';}});
+document.getElementById('demo').onclick=()=>{++sequence;openHTML(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px Arial;padding:24px"><h2>Interactive test</h2><button style="padding:14px" onclick="document.getElementById('result').textContent='Success! JavaScript is working.'">Test JavaScript</button><p id="result">Waiting for test…</p></body>`);};
+document.getElementById('close').onclick=()=>{++sequence;frame.srcdoc='';preview.hidden=true;home.hidden=false;status.textContent='Ready. Use fictional data only.';};
 </script>
 </body>
 </html>
