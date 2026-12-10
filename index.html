@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>HTML Viewer</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, Arial, sans-serif;
+  background: #f5f5f7;
+  color: #222;
+}
+header {
+  padding: 20px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+}
+h1 { font-size: 24px; margin: 0 0 8px; }
+p { font-size: 14px; color: #666; }
+.controls {
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+button, .file-button {
+  background: #222;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 18px;
+  font-size: 15px;
+  cursor: pointer;
+}
+input { display: none; }
+#status {
+  padding: 0 16px 12px;
+  font-size: 13px;
+  color: #666;
+  overflow-wrap: anywhere;
+}
+iframe {
+  display: block;
+  width: 100%;
+  height: 78vh;
+  background: white;
+  border: 0;
+  border-top: 1px solid #ddd;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>HTML Viewer</h1>
+  <p>Local interactive preview — Prototype 1</p>
+</header>
+
+<div class="controls">
+  <label class="file-button">
+    Choose HTML file
+    <input type="file" id="file"
+      accept=".html,.htm,text/html">
+  </label>
+  <button id="demo">Test viewer</button>
+  <button id="clear">Close file</button>
+</div>
+
+<div id="status">Ready. Use dummy data only.</div>
+
+<iframe id="viewer"
+  title="HTML preview"
+  sandbox="allow-scripts"
+  referrerpolicy="no-referrer">
+</iframe>
+
+<script>
+const viewer = document.getElementById('viewer');
+const status = document.getElementById('status');
+const picker = document.getElementById('file');
+
+function openHTML(html, name) {
+  viewer.srcdoc = html;
+  status.textContent = 'Opened: ' + name;
+}
+
+picker.addEventListener('change', async () => {
+  const file = picker.files[0];
+  if (!file) return;
+  try {
+    const html = await file.text();
+    openHTML(html, file.name);
+  } catch (error) {
+    status.textContent = 'Unable to open file.';
+  }
+});
+
+document.getElementById('demo').onclick = () => {
+  openHTML(`
+    <html>
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1">
+    <body style="font-family:Arial;padding:20px">
+      <h2>Interactive test</h2>
+      <p>Press the button below.</p>
+      <button style="padding:14px"
+        onclick="document.getElementById('result')
+        .textContent='Success! JavaScript is working.'">
+        Test JavaScript
+      </button>
+      <p id="result">Waiting for test...</p>
+    </body>
+    </html>
+  `, 'Built-in demonstration');
+};
+
+document.getElementById('clear').onclick = () => {
+  viewer.srcdoc = '';
+  picker.value = '';
+  status.textContent = 'Ready. No file open.';
+};
+</script>
+</body>
+</html>
